@@ -1,0 +1,23 @@
+# six-cart-recovery — Cloudflare Worker.
+# No secret lives in this file. Set secrets with: npx wrangler secret put NAME
+name = "six-cart-recovery"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Every 15 minutes, look for records that are due a reminder.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+MAIL_PROVIDER = "resend"
+CART_URL = "https://lareina.homes/cart"
+SUPPORT_EMAIL = "maxmoneysix@gmail.com"
+MAIL_FROM = "SIX at MAXMONEYSIX <hello@lareina.homes>"
+PUBLIC_BASE_URL = "https://six-cart-recovery.YOUR-SUBDOMAIN.workers.dev"
+DAILY_CAP = "90"
+
+# One namespace, one record per email. Create it, then paste its id here:
+#   npx wrangler kv namespace create SIX_KV
+[[kv_namespaces]]
+binding = "SIX_KV"
+id = "paste-the-kv-namespace-id-here"
