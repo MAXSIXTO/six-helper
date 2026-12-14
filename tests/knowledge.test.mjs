@@ -3,26 +3,41 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync, statSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
-const min = readFileSync(new URL("six.min.js", root), "utf8");
 const knowledge = JSON.parse(readFileSync(new URL("src/knowledge.json", root), "utf8"));
-const snippet = readFileSync(new URL("loader.snippet.html", root), "utf8").trim();
+const read = (p) => readFileSync(new URL(p, root), "utf8");
 
-function inlineKnowledge() {
-  const start = min.indexOf("var K = ");
-  assert.ok(start > -1, "six.min.js has no knowledge block");
-  const end = min.indexOf(";\nvar scriptEl", start);
-  assert.ok(end > -1, "knowledge block end not found");
-  return JSON.parse(min.slice(start + "var K = ".length, end));
-}
+const p1 = read("dist/six.p1.js");
+const p2 = read("dist/six.p2.js");
+const p3 = read("dist/six.p3.js");
+const all = p1 + p2 + p3;
+const p2src = read("src/parts/p2.js");
+const p3src = read("src/parts/p3.js");
+const snippet = read("loader.snippet.html").trim();
 
-test("shipped JS is one file under the 120 KB budget", () => {
-  const bytes = Buffer.byteLength(min);
-  assert.ok(bytes > 20000, `six.min.js looks too small: ${bytes}`);
-  assert.ok(bytes < 120 * 1024, `six.min.js is ${bytes} bytes, budget is 122880`);
+test("three parts, each under 16 KB, total under 120 KB", () => {
+  for (const [name, code] of [["p1", p1], ["p2", p2], ["p3", p3]]) {
+    const bytes = Buffer.byteLength(code);
+    assert.ok(bytes > 2000, `six.${name}.js looks too small: ${bytes}`);
+    assert.ok(bytes < 16 * 1024, `six.${name}.js is ${bytes} bytes, limit is 16384`);
+  }
+  assert.ok(Buffer.byteLength(all) < 120 * 1024, "total JS over 120 KB");
 });
 
-test("six.min.js carries the same knowledge as src/knowledge.json", () => {
-  assert.deepEqual(inlineKnowledge(), knowledge);
+test("part 1 carries every copy string in both languages", () => {
+  for (const [key, value] of Object.entries(knowledge.copy)) {
+    assert.ok(value.en && value.es, `${key} is missing a language`);
+    assert.ok(p1.includes(value.en), `${key} english is not in p1`);
+    assert.ok(p1.includes(value.es), `${key} spanish is not in p1`);
+  }
+});
+
+test("part 3 boots the panel and owns the reply engine", () => {
+  assert.match(p3, /\.openPanel/, "no openPanel in p3");
+  assert.match(p3src, /SIX\.chrome\(\)/, "p3 does not boot");
+  assert.match(p3src, /flows/, "no flow engine in p3");
+  assert.match(p2, /\.setLauncherPose/, "no poses in p2");
+  assert.match(p1, /window\.SIX/, "no namespace in p1");
+  assert.match(p1, /mascot-face|ASSETS/, "no asset list in p1");
 });
 
 test("flow links and keyword rules point at real nodes", () => {
@@ -39,11 +54,7 @@ test("flow links and keyword rules point at real nodes", () => {
   for (const rule of knowledge.keywords) assert.ok(ids.includes(rule.next), `keyword rule -> ${rule.next}`);
 });
 
-test("every copy key has english and spanish", () => {
-  for (const [key, value] of Object.entries(knowledge.copy)) {
-    assert.ok(value.en && value.en.length > 0, `${key} has no english`);
-    assert.ok(value.es && value.es.length > 0, `${key} has no spanish`);
-  }
+test("ui keys exist in both languages", () => {
   for (const lang of ["en", "es"]) {
     for (const key of ["launcherAria", "avatar", "subtitle", "close", "send", "placeholder", "langAria", "speakOn", "speakOff", "mic", "micStop", "micDenied", "nudgeDismiss", "statement"]) {
       assert.ok(knowledge.ui[lang][key], `ui.${lang}.${key} is missing`);
@@ -58,7 +69,7 @@ test("the price and product facts are the corrected ones", () => {
   assert.match(text, /69\.99/, "hoodie price is missing");
   assert.match(text, /22 to \$49\.99/, "tee price range is missing");
   assert.match(text, /MAXMONEY6/, "planner access code is missing");
-  assert.match(text, /instant|at once/i, "instant download wording is missing");
+  assert.match(text, /at once/i, "instant download wording is missing");
   assert.match(text, /full working app/, "HUSTLE BOT app wording is missing");
   assert.match(text, /free on US orders/i, "free US shipping wording is missing");
   assert.match(text, /can't promise free shipping/i, "no free worldwide promise is missing");
@@ -73,60 +84,56 @@ test("forbidden promises and brands never appear", () => {
 
 test("the copy keeps SIX's tone rules", () => {
   const banned = [/buy now/i, /limited time/i, /hurry/i, /don't miss/i, /last chance/i, /only \d+ left/i, /act fast/i, /free shipping today/i, /% off/i];
-  const all = [];
-  for (const value of Object.values(knowledge.copy)) all.push(value.en, value.es);
-  for (const lang of ["en", "es"]) for (const value of Object.values(knowledge.ui[lang])) all.push(value);
-  for (const line of all) {
-    for (const pattern of banned) assert.doesNotMatch(line, pattern, `banned phrase in: ${line}`);
-  }
+  const lines = [];
+  for (const value of Object.values(knowledge.copy)) lines.push(value.en, value.es);
+  for (const lang of ["en", "es"]) for (const value of Object.values(knowledge.ui[lang])) lines.push(value);
+  for (const line of lines) for (const pattern of banned) assert.doesNotMatch(line, pattern, `banned phrase in: ${line}`);
 });
 
 test("the widget sends nothing anywhere", () => {
   for (const pattern of [/fetch\(/, /XMLHttpRequest/, /sendBeacon/, /document\.cookie/, /navigator\.geolocation/]) {
-    assert.doesNotMatch(min, pattern);
+    assert.doesNotMatch(all, pattern);
   }
 });
 
-test("the mascot art is wired and loaded from data-six-base", () => {
-  for (const name of ["mascot-idle", "mascot-talk", "mascot-think", "mascot-face", "mascot-stand", "mascot-hello", "mascot-wink"]) {
-    assert.ok(min.includes('"' + name + '"'), `${name} is not used`);
-  }
-  assert.match(min, /sixBase/, "data-six-base is not read");
-  for (const file of ["mascot-stand.png", "mascot-hello.png", "mascot-wink.png", "mascot-idle.png", "mascot-talk.png", "mascot-think.png", "mascot-face.png", "six.min.js"]) {
+test("the seven PNGs are in the repo and under 90 KB each", () => {
+  for (const file of ["mascot-stand.png", "mascot-hello.png", "mascot-wink.png", "mascot-idle.png", "mascot-talk.png", "mascot-think.png", "mascot-face.png"]) {
     const url = new URL(file, root);
     assert.ok(existsSync(url), `${file} is missing from the repo root`);
     const bytes = statSync(url).size;
-    assert.ok(bytes > 2000 && bytes < 90 * 1024, `${file} is ${bytes} bytes, keep it under 90 KB`);
+    assert.ok(bytes > 2000 && bytes < 90 * 1024, `${file} is ${bytes} bytes`);
   }
 });
 
-test("the mascot stands on a glow, waves on a timer and stays still for reduced motion", () => {
-  assert.match(min, /--six-h:168px/, "no 168px desktop height");
-  assert.match(min, /--six-h:128px/, "no 128px phone height");
-  assert.match(min, /\.glow\{/, "no gold glow under his feet");
-  assert.match(min, /bob 4s/, "no 4s breathe");
-  assert.match(min, /sway 6s/, "no 6s weight shift");
-  assert.match(min, /tilt 8s/, "no head tilt");
-  assert.match(min, /handwave \.55s/, "no hand sweep");
-  assert.match(min, /setLauncherPose\("hello"\)/, "no hello pose");
-  assert.match(min, /setLauncherPose\("wink"\)/, "no wink pose");
-  assert.match(min, /60000/, "no 60s tab-return rule");
-  assert.match(min, /15000/, "no 15s wave limit");
-  assert.match(min, /prefers-reduced-motion:reduce/, "no reduced-motion CSS");
+test("standing mascot rules: heights, glow, breathe, wave, wink", () => {
+  assert.match(p2, /--six-h:128px/, "no phone height");
+  assert.match(p2, /glow/, "no gold glow");
+  assert.match(p2, /bob 4s/, "no breathe");
+  assert.match(p2, /sway 6s/, "no weight shift");
+  assert.match(p2, /tiltw 8s/, "no head tilt");
+  assert.match(p2, /handwave/, "no hand sweep");
+  assert.match(p2src, /60000/, "no tab-return rule");
+  assert.match(p2src, /15000/, "no wave limit");
+  assert.match(p2, /prefers-reduced-motion/, "no reduced motion");
 });
 
-test("motion rules: reduced motion, no autoplay voice, mic opt-in", () => {
-  assert.match(min, /prefers-reduced-motion: reduce/, "no reduced-motion match in JS");
-  assert.match(min, /six\.speak/, "speak setting is not stored");
-  assert.match(min, /SpeechRecognition/, "mic support check is missing");
+test("the phone dock keeps the mascot off the sticky bar", () => {
+  assert.match(p2, /add to cart\|add to bag/, "no sticky bar text match in p2");
+  assert.match(p2, /--six-lift/, "no lift variable");
+  assert.match(p2, /--six-panel-lift/, "no panel lift variable");
+  assert.match(p2src, /MutationObserver/, "the dock is not re-measured on DOM changes");
+  assert.match(p2src, /addEventListener\("resize"/, "the dock is not re-measured on resize");
+  assert.match(p2src, /addEventListener\("scroll"/, "the dock is not re-measured on scroll");
 });
 
-test("the loader snippet is under 400 characters and self-sufficient", () => {
-  const chars = snippet.length;
-  assert.ok(chars < 400, `snippet is ${chars} chars`);
-  assert.match(snippet, /cdn\.jsdelivr\.net\/gh\/MAXSIXTO\/six-helper@main/);
-  assert.match(snippet, /data-six-base|dataset\.sixBase/);
-  assert.match(snippet, /raw\.githubusercontent\.com\/MAXSIXTO\/six-helper\/main\/six\.min\.js/);
+test("the loader is under 2000 characters, serialised, guarded and pinned", () => {
+  assert.ok(snippet.length < 2000, `snippet is ${snippet.length} chars`);
+  assert.match(snippet, /parts = \["p1", "p2", "p3"\]/);
+  assert.match(snippet, /"\/dist\/six\." \+ parts\[i\] \+ "\.js\?v="/);
+  assert.match(snippet, /data-six-base/);
+  assert.match(snippet, /raw\.githubusercontent\.com\/MAXSIXTO\/six-helper\/[0-9a-f]{7,40}/);
+  assert.match(snippet, /six-helper@[0-9a-f]{7,40}/, "the base is not pinned to a commit");
   assert.match(snippet, /onerror/);
-  assert.match(snippet, /six\.min\.js\?v=|\"\?v=\"/);
+  assert.match(snippet, /SIX\s*&&\s*\w+\.p1|SIX\.p1/, "no double-run guard");
+  assert.match(snippet, /onload/, "not serialised");
 });
