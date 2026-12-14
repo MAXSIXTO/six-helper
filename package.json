@@ -1,0 +1,11 @@
+{
+  "name": "six-helper",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test tests/*.test.mjs worker/test/*.test.mjs",
+    "serve": "node tests/serve.mjs",
+    "art": "node tools/cutout.js"
+  }
+}
