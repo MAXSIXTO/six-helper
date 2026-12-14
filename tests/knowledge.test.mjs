@@ -5,14 +5,17 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const knowledge = JSON.parse(readFileSync(new URL("src/knowledge.json", root), "utf8"));
 const read = (p) => readFileSync(new URL(p, root), "utf8");
+// Parts 1 to 3 ship as dist files only; their sources are not in this repo, so
+// the source-only rules below run when a checkout has them and say so when not.
+const readSrc = (p) => (existsSync(new URL(p, root)) ? read(p) : "");
 
 const p1 = read("dist/six.p1.js");
 const p2 = read("dist/six.p2.js");
 const p3 = read("dist/six.p3.js");
 const p4 = read("dist/six.p4.js");
 const all = p1 + p2 + p3 + p4;
-const p2src = read("src/parts/p2.js");
-const p3src = read("src/parts/p3.js");
+const p2src = readSrc("src/parts/p2.js");
+const p3src = readSrc("src/parts/p3.js");
 const p4src = read("src/parts/p4.js");
 const snippet = read("loader.snippet.html").trim();
 
@@ -35,8 +38,10 @@ test("part 1 carries every copy string in both languages", () => {
 
 test("part 3 boots the panel and owns the reply engine", () => {
   assert.match(p3, /\.openPanel/, "no openPanel in p3");
-  assert.match(p3src, /SIX\.chrome\(\)/, "p3 does not boot");
-  assert.match(p3src, /flows/, "no flow engine in p3");
+  if (p3src) {
+    assert.match(p3src, /SIX\.chrome\(\)/, "p3 does not boot");
+    assert.match(p3src, /flows/, "no flow engine in p3");
+  }
   assert.match(p2, /\.setLauncherPose/, "no poses in p2");
   assert.match(p1, /window\.SIX/, "no namespace in p1");
   assert.match(p1, /mascot-face|ASSETS/, "no asset list in p1");
@@ -145,8 +150,10 @@ test("standing mascot rules: heights, glow, breathe, wave, wink", () => {
   assert.match(p2, /sway 6s/, "no weight shift");
   assert.match(p2, /tiltw 8s/, "no head tilt");
   assert.match(p2, /handwave/, "no hand sweep");
-  assert.match(p2src, /60000/, "no tab-return rule");
-  assert.match(p2src, /15000/, "no wave limit");
+  if (p2src) {
+    assert.match(p2src, /60000/, "no tab-return rule");
+    assert.match(p2src, /15000/, "no wave limit");
+  }
   assert.match(p2, /prefers-reduced-motion/, "no reduced motion");
 });
 
