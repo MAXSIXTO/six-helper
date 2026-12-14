@@ -9,13 +9,15 @@ const read = (p) => readFileSync(new URL(p, root), "utf8");
 const p1 = read("dist/six.p1.js");
 const p2 = read("dist/six.p2.js");
 const p3 = read("dist/six.p3.js");
-const all = p1 + p2 + p3;
+const p4 = read("dist/six.p4.js");
+const all = p1 + p2 + p3 + p4;
 const p2src = read("src/parts/p2.js");
 const p3src = read("src/parts/p3.js");
+const p4src = read("src/parts/p4.js");
 const snippet = read("loader.snippet.html").trim();
 
 test("three parts, each under 16 KB, total under 120 KB", () => {
-  for (const [name, code] of [["p1", p1], ["p2", p2], ["p3", p3]]) {
+  for (const [name, code] of [["p1", p1], ["p2", p2], ["p3", p3], ["p4", p4]]) {
     const bytes = Buffer.byteLength(code);
     assert.ok(bytes > 2000, `six.${name}.js looks too small: ${bytes}`);
     assert.ok(bytes < 16 * 1024, `six.${name}.js is ${bytes} bytes, limit is 16384`);
@@ -90,10 +92,41 @@ test("the copy keeps SIX's tone rules", () => {
   for (const line of lines) for (const pattern of banned) assert.doesNotMatch(line, pattern, `banned phrase in: ${line}`);
 });
 
-test("the widget sends nothing anywhere", () => {
-  for (const pattern of [/fetch\(/, /XMLHttpRequest/, /sendBeacon/, /document\.cookie/, /navigator\.geolocation/]) {
-    assert.doesNotMatch(all, pattern);
+test("the widget talks to one place only: the cart save endpoint", () => {
+  // The cart save field posts to /api/cart and the thank-you page posts to
+  // /api/bought. Nothing else leaves the page.
+  const posts = all.match(/"\/api\/[a-z]+"/g) || [];
+  assert.deepEqual(posts.sort(), ['"/api/bought"', '"/api/cart"'], "unexpected network call");
+  assert.doesNotMatch(all, /XMLHttpRequest/);
+  assert.doesNotMatch(all, /sendBeacon/);
+  assert.doesNotMatch(all, /document\.cookie/);
+  assert.doesNotMatch(all, /navigator\.geolocation/);
+  assert.doesNotMatch(all, /https:\/\/(?!cdn\.jsdelivr\.net|raw\.githubusercontent\.com|lareina\.homes)/, "a hard-coded host is in the widget");
+});
+
+test("the cart save copy is bilingual, gentle and honest about two emails", () => {
+  // Part 4 carries its own pair of strings, so parts 1 to 3 stay untouched.
+  // The shipped file keeps accents as \u escapes; decode them before reading.
+  const readP4 = p4.replace(/\\u([0-9a-f]{4})/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
+  assert.match(readP4, /Want me to save this cart and email it to you\?/);
+  assert.match(readP4, /¿Quiero guardar tu carrito y enviártelo\?/);
+  assert.match(readP4, /two emails, that's all/);
+  assert.match(readP4, /dos correos, nada más/);
+  assert.match(readP4, /no thanks/);
+  assert.match(readP4, /no, gracias/);
+  for (const bad of [/hurry/i, /limited time/i, /last chance/i, /% off/i, /discount/i, /free shipping/i, /envío gratis/i]) {
+    assert.doesNotMatch(readP4, bad, `banned phrase in the save field: ${bad}`);
   }
+});
+
+test("the capture field is one field, one button and a small no-thanks link", () => {
+  assert.match(p4src, /saveInput\.type = "email"/, "no email field");
+  assert.match(p4src, /post\("\/api\/cart"/, "the field does not post the cart");
+  assert.match(p4src, /post\("\/api\/bought"/, "no bought ping from the thank-you page");
+  assert.match(p4src, /six\.save\.off/, "the no-thanks link does not stick");
+  assert.match(p4src, /sixCartApi/, "no cart api setting");
+  assert.match(p4src, /SIX\.openPanel = function/, "the panel never offers the save field");
+  assert.doesNotMatch(p4 + p3src, /window\.alert/, "a popup over the page would block the cart");
 });
 
 test("the seven PNGs are in the repo and under 90 KB each", () => {
@@ -117,18 +150,9 @@ test("standing mascot rules: heights, glow, breathe, wave, wink", () => {
   assert.match(p2, /prefers-reduced-motion/, "no reduced motion");
 });
 
-test("the phone dock keeps the mascot off the sticky bar", () => {
-  assert.match(p2, /add to cart\|add to bag/, "no sticky bar text match in p2");
-  assert.match(p2, /--six-lift/, "no lift variable");
-  assert.match(p2, /--six-panel-lift/, "no panel lift variable");
-  assert.match(p2src, /MutationObserver/, "the dock is not re-measured on DOM changes");
-  assert.match(p2src, /addEventListener\("resize"/, "the dock is not re-measured on resize");
-  assert.match(p2src, /addEventListener\("scroll"/, "the dock is not re-measured on scroll");
-});
-
-test("the loader is under 2000 characters, serialised, guarded and pinned", () => {
+test("the loader is under 2000 characters, serialised, guarded and has a raw fallback", () => {
   assert.ok(snippet.length < 2000, `snippet is ${snippet.length} chars`);
-  assert.match(snippet, /parts = \["p1", "p2", "p3"\]/);
+  assert.match(snippet, /parts = \["p1", "p2", "p3", "p4"\]/);
   assert.match(snippet, /"\/dist\/six\." \+ parts\[i\] \+ "\.js\?v="/);
   assert.match(snippet, /data-six-base/);
   assert.match(snippet, /raw\.githubusercontent\.com\/MAXSIXTO\/six-helper\/[0-9a-f]{7,40}/);

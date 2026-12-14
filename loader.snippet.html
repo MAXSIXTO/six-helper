@@ -1,16 +1,18 @@
 <script>
 (function (d, w) {
   if (w.SIX && w.SIX.p1) return;
-  var v = "3692378",
-      main = "https://cdn.jsdelivr.net/gh/MAXSIXTO/six-helper@3692378197a275371f2892d07d9cc4716f37d896",
-      raw = "https://raw.githubusercontent.com/MAXSIXTO/six-helper/3692378197a275371f2892d07d9cc4716f37d896",
+  var v = "cf0dab2",
+      main = "https://cdn.jsdelivr.net/gh/MAXSIXTO/six-helper@cf0dab250cd5e88a1e17442963ce7c6e9f7aa31f",
+      raw = "https://raw.githubusercontent.com/MAXSIXTO/six-helper/cf0dab250cd5e88a1e17442963ce7c6e9f7aa31f",
       base = main,
-      parts = ["p1", "p2", "p3"],
+      parts = ["p1", "p2", "p3", "p4"],
+      cfg = (document.currentScript && document.currentScript.dataset) || {},
       i = 0;
   function load() {
     var s = d.createElement("script");
     s.src = base + "/dist/six." + parts[i] + ".js?v=" + v;
     s.setAttribute("data-six-base", main);
+    if (cfg.sixCartApi) s.setAttribute("data-six-cart-api", cfg.sixCartApi);
     s.onload = function () { i++; step(); };
     s.onerror = function () {
       if (base === main) { base = raw; load(); } else { i++; step(); }
