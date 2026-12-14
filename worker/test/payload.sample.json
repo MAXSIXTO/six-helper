@@ -1,0 +1,29 @@
+{
+  "id": "00aa4abd-5778-4199-8161-0b49b2f212e5",
+  "webhookId": "00aa4abd-5778-4199-8161-0b49b2f212e5",
+  "shopId": "sh_c689d374-22ca-43d3-8d29-9ef0805cc4cb",
+  "type": "CART_ABANDONED_1H",
+  "apiVersion": "V1",
+  "createdAt": "2026-12-12T09:05:36.939+00:00",
+  "testMode": false,
+  "data": {
+    "cartId": "cart_4f1c2b7a",
+    "shopId": "sh_c689d374-22ca-43d3-8d29-9ef0805cc4cb",
+    "email": "customer@example.com",
+    "marketingConsent": true,
+    "items": [
+      { "offerVariantId": "offer_reina_black_gold_M", "quantity": 1 }
+    ],
+    "cartOrigin": "https://lareina.homes",
+    "metadata": {},
+    "cartCreatedAt": "2026-12-12T08:04:12Z",
+    "cartUpdatedAt": "2026-12-12T08:05:02Z",
+    "checkout": {
+      "checkoutId": "chk_9911aa",
+      "status": "OPEN",
+      "currentStep": "SHIPPING",
+      "checkoutCreatedAt": "2026-12-12T08:04:30Z",
+      "checkoutUpdatedAt": "2026-12-12T08:05:02Z"
+    }
+  }
+}

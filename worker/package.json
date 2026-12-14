@@ -1,0 +1,14 @@
+{
+  "name": "six-cart-recovery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.mjs",
+    "post": "node test/post-local.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  }
+}
