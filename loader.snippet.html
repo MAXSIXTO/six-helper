@@ -9,7 +9,7 @@
       i = 0;
   function load() {
     var s = d.createElement("script");
-    s.src = base + "/six." + parts[i] + ".js?v=" + v;
+    s.src = base + "/dist/six." + parts[i] + ".js?v=" + v;
     s.setAttribute("data-six-base", main);
     s.onload = function () { i++; step(); };
     s.onerror = function () {
