@@ -1,0 +1,2 @@
+// SIX 2.1 — source of six.min.js. Run `npm run build` to inline the copy.
+// never send data anywhere: no fetch, no XHR, no beacon, no cookie.
