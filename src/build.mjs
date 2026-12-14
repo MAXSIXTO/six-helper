@@ -1,9 +1,10 @@
-// Build: src/parts/p1.js + p2.js + p3.js -> dist/six.p1..p3.js
-// Copy is inlined into part 1 as "en|~|es" strings to keep it small.
+// Build: src/parts/p1..p4.js -> dist/six.p1..p4.js (p1 to p3 minified, p4 as-is)
+// Copy is inlined into part 1 as "en\u0001es" strings to keep it small.
 // The reply tables are inlined into part 3, which is the only reader.
 // Every part is minified and must stay under 16 KB so each one can ship alone.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { minify } from "terser";
+import { plan } from "./dock.js";
 
 const root = new URL("../", import.meta.url);
 const knowledge = JSON.parse(readFileSync(new URL("src/knowledge.json", root), "utf8"));
@@ -60,10 +61,26 @@ function wrapLines(code, limit = 800) {
 let total = 0;
 mkdirSync(new URL("dist/", root), { recursive: true });
 
-for (const name of ["p1", "p2", "p3"]) {
+for (const name of ["p1", "p2", "p3", "p4"]) {
   let code = readFileSync(new URL(`src/parts/${name}.js`, root), "utf8");
+  // Part 4 is small and carries its own bilingual copy, so it ships readable:
+  // the file in the repo is byte for byte the file jsDelivr serves.
+  if (name === "p4") {
+    const bytes = Buffer.byteLength(code);
+    if (bytes > LIMIT) {
+      console.error(`six.p4.js is ${bytes} bytes, over the 16 KB part limit`);
+      process.exit(1);
+    }
+    writeFileSync(new URL(`dist/six.${name}.js`, root), code);
+    console.log(`dist/six.${name}.js ${bytes} bytes (shipped readable)`);
+    total += bytes;
+    continue;
+  }
   if (name === "p1") code = code.replace("__KNOWLEDGE__", JSON.stringify(payload));
+  if (name === "p2") code = code.replace("__DOCK__", "var sixPlan = " + plan.toString() + ";");
   if (name === "p3") code = code.replace("__RULES__", JSON.stringify(rules));
+  // evaluate:false keeps the CSS as one string per rule, so no line in the
+  // shipped file runs past a few hundred characters.
   const out = await minify(code, {
     compress: { evaluate: false },
     mangle: true,
