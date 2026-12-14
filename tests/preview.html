@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIX mascot test page</title>
+<meta property="og:type" content="product">
+<meta property="og:title" content="LA REINA DEL CARTEL Hoodie - Black &amp; 24K Gold">
+<meta property="og:price:amount" content="69.99">
+<meta property="og:price:currency" content="USD">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 0 88px; background: #0b0b0d; color: #f4f0e6; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { padding: 18px 20px 8px; border-bottom: 1px solid #26241f; }
+  h1 { font-size: 19px; margin: 0 0 4px; letter-spacing: .04em; }
+  .muted { color: #b6afa1; font-size: 14px; }
+  main { padding: 20px; display: grid; gap: 20px; max-width: 980px; }
+  .card { border: 1px solid #26241f; border-radius: 14px; padding: 16px; background: #121214; }
+  h2 { font-size: 17px; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: inherit; padding: 9px 13px; border-radius: 10px; border: 1px solid #4a4231; background: #1b1a16; color: #f4f0e6; cursor: pointer; }
+  button:hover { border-color: #e8c46a; }
+  button:focus-visible { outline: 3px solid #e8c46a; outline-offset: 2px; }
+  code { background: #1b1a16; padding: 2px 6px; border-radius: 6px; font-size: 14px; }
+  .add { background: #e8c46a; color: #14110a; border-color: #e8c46a; font-weight: 700; padding: 14px 22px; }
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 48px; background: #17161a; border-top: 1px solid #2a2823; padding: 6px 16px; display: flex; gap: 12px; justify-content: space-between; align-items: center; z-index: 5; }
+  .spacer { height: 38vh; }
+  .shot { font-size: 13px; color: #8d877b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MAXMONEYSIX — SIX mascot test page</h1>
+  <p class="muted">Fake product context. Loads <code>dist/six.p1.js</code>, <code>p2</code>, <code>p3</code>, <code>p4</code> in order. Add <code>?save=https://your-worker.workers.dev</code> to try the cart save field.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Test controls</h2>
+    <p class="muted">First visit bubble is 4 s. Idle invitations are shortened to 8 s here (45 s product, 30 s cart in the shop).</p>
+    <div class="row">
+      <a class="btn" href="preview.html?page=product"><button type="button">load as product page</button></a>
+      <a class="btn" href="preview.html?page=cart"><button type="button">load as cart page</button></a>
+      <button id="reset" type="button">clear storage (fresh first visit)</button>
+    </div>
+    <p class="muted" id="state"></p>
+  </section>
+
+  <section class="card">
+    <h2>LA REINA DEL CARTEL Hoodie — Black &amp; 24K Gold</h2>
+    <p class="muted">$69.99 · S to 3XL · free US shipping</p>
+    <p class="muted">Chest width, laid flat, inches: S 20 · M 21 · L 23 · XL 25 · 2XL 26 · 3XL 28</p>
+    <div class="row">
+      <button class="add product-form__submit" type="button">Add to cart</button>
+      <span class="muted">the mascot must stay clear of this button</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>What to try</h2>
+    <ul class="muted">
+      <li>Fresh visit: bubble for 4 s, then he folds back to standing.</li>
+      <li>He waves on load, then wavers, winks and returns to standing.</li>
+      <li>Tap him: the panel opens with the headshot in the header.</li>
+      <li>"find my size" then <code>1.78 m 80 kg</code>: think pose, then talk while the reply types.</li>
+      <li>Speaker off by default; mic only where the browser has it.</li>
+    </ul>
+  </section>
+
+  <div class="spacer"></div>
+</main>
+
+<div class="bottom-bar">
+  <span class="muted">fake shop bar</span>
+  <button class="product-form__submit" type="button">Add to Cart</button>
+</div>
+
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var page = params.get('page') === 'cart' ? 'cart' : 'product';
+    if (params.get('bar') === '0') document.querySelector('.bottom-bar').remove();
+    // ?save=https://... turns on the cart save field with that Worker URL
+    var saveApi = params.get('save') || '';
+    var parts = ['p1', 'p2', 'p3', 'p4'];
+    var i = 0;
+    function next() {
+      if (i >= parts.length) return;
+      var s = document.createElement('script');
+      s.src = '../dist/six.' + parts[i] + '.js';
+      s.setAttribute('data-six', '');
+      s.setAttribute('data-six-base', '..');
+      s.setAttribute('data-six-page', page);
+      s.setAttribute('data-six-product', 'LA REINA DEL CARTEL Hoodie - Black & 24K Gold');
+      s.setAttribute('data-six-idle-product', '8');
+      s.setAttribute('data-six-idle-cart', '8');
+      if (saveApi) s.setAttribute('data-six-cart-api', saveApi);
+      s.onload = function () { i++; next(); };
+      document.head.appendChild(s);
+    }
+    next();
+
+    document.getElementById('reset').addEventListener('click', function () {
+      try { sessionStorage.clear(); localStorage.clear(); } catch (e) {}
+      location.reload();
+    });
+
+    setTimeout(function () {
+      var keys = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) keys.push('L:' + localStorage.key(i));
+        for (var j = 0; j < sessionStorage.length; j++) keys.push('S:' + sessionStorage.key(j));
+      } catch (e) {}
+      document.getElementById('state').textContent = 'storage: ' + (keys.join(', ') || '(none)');
+    }, 500);
+  })();
+</script>
+</body>
+</html>
