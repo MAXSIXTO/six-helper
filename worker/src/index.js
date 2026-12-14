@@ -21,7 +21,8 @@ import { markSent, nextDue } from "./schedule.js";
 
 const ALLOWED_ORIGINS = [
   "https://lareina.homes",
-  "https://www.lareina.homes"
+  "https://www.lareina.homes",
+  "https://maximo-shop.fourthwall.com"
 ];
 const MAX_BODY = 8 * 1024;
 const DAILY_CAP_DEFAULT = 90; // Resend free tier stops at 100 a day
@@ -304,7 +305,7 @@ export default {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405, headers);
 
     let response;
-    if (url.pathname === "/api/cart") response = await capture(request, env);
+    if (url.pathname === "/api/cart" || url.pathname === "/api/capture") response = await capture(request, env);
     else if (url.pathname === "/api/bought") response = await bought(request, env);
     else if (url.pathname === "/webhook/fourthwall" || url.pathname === "/") response = await fourthwall(request, env);
     else response = json({ error: "not found" }, 404);
