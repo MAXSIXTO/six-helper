@@ -1,0 +1,442 @@
+{
+  "meta": {
+    "store": "https://lareina.homes",
+    "support": "maxmoneysix@gmail.com"
+  },
+  "sizes": {
+    "order": ["S", "M", "L", "XL", "2XL", "3XL"],
+    "chestFlatIn": { "S": 20, "M": 21, "L": 23, "XL": 25, "2XL": 26, "3XL": 28 },
+    "weightLb": {
+      "S": [0, 129],
+      "M": [129, 160],
+      "L": [160, 195],
+      "XL": [195, 235],
+      "2XL": [235, 280],
+      "3XL": [280, 450]
+    },
+    "heightIn": {
+      "S": [0, 64.9],
+      "M": [64.9, 67.9],
+      "L": [67.9, 70.9],
+      "XL": [70.9, 73.4],
+      "2XL": [73.4, 75.9],
+      "3XL": [75.9, 99]
+    }
+  },
+  "ui": {
+    "en": {
+      "launcherAria": "open SIX, the MAXMONEYSIX shopping concierge",
+      "avatar": "SIX, the MAXMONEYSIX mascot",
+      "subtitle": "Your AI shopping concierge",
+      "close": "close the chat",
+      "send": "send",
+      "placeholder": "type here",
+      "lang": "ES",
+      "langAria": "switch to spanish",
+      "speakOn": "turn voice on",
+      "speakOff": "turn voice off",
+      "mic": "talk to SIX",
+      "micStop": "stop listening",
+      "micDenied": "the mic is blocked. allow it in your browser, or type instead.",
+      "micNoSpeech": "i didn't hear anything. try again, or type.",
+      "nudgeDismiss": "dismiss this message",
+      "statement": "i'm a helper, not a human. your answers stay in this browser."
+    },
+    "es": {
+      "launcherAria": "abrir a SIX, el concierge de compras de MAXMONEYSIX",
+      "avatar": "SIX, la mascota de MAXMONEYSIX",
+      "subtitle": "Tu concierge de compras con IA",
+      "close": "cerrar el chat",
+      "send": "enviar",
+      "placeholder": "escribe aquí",
+      "lang": "EN",
+      "langAria": "cambiar a inglés",
+      "speakOn": "activar la voz",
+      "speakOff": "apagar la voz",
+      "mic": "hablar con SIX",
+      "micStop": "dejar de escuchar",
+      "micDenied": "el micrófono está bloqueado. permítelo en tu navegador o escribe.",
+      "micNoSpeech": "no escuché nada. intenta otra vez o escribe.",
+      "nudgeDismiss": "cerrar este mensaje",
+      "statement": "soy un ayudante, no una persona. tus respuestas se quedan en este navegador."
+    }
+  },
+  "copy": {
+    "welcome": {
+      "en": "Hey, boss. Looking for something special?",
+      "es": "Hola, jefe. ¿Busca algo especial?"
+    },
+
+    "greet": {
+      "en": "hey. i'm SIX. i work the counter at MAXMONEYSIX.",
+      "es": "hola. soy SIX. atiendo el mostrador de MAXMONEYSIX."
+    },
+    "intro": {
+      "en": "no pressure here. what do you need?",
+      "es": "sin prisa. ¿qué necesitas?"
+    },
+    "menuIntro": {
+      "en": "what else can i check?",
+      "es": "¿qué más te reviso?"
+    },
+    "optSize": { "en": "find my size", "es": "mi talla" },
+    "optShipping": { "en": "shipping", "es": "el envío" },
+    "optFit": { "en": "what if it doesn't fit", "es": "si no me queda" },
+    "optStatus": { "en": "order status", "es": "mi pedido" },
+    "optPerson": { "en": "talk to a person", "es": "hablar con una persona" },
+    "optMore": { "en": "more questions", "es": "más preguntas" },
+    "optDigital": { "en": "digital products", "es": "productos digitales" },
+    "optPrint": { "en": "print problem", "es": "problema de estampado" },
+    "optPayment": { "en": "payment methods", "es": "formas de pago" },
+    "optPrice": { "en": "prices", "es": "precios" },
+    "optBack": { "en": "back", "es": "atrás" },
+    "optSizeKnown": { "en": "i know my hoodie size", "es": "sé mi talla" },
+    "optSizeBody": { "en": "use my height and weight", "es": "usar mi estatura y peso" },
+    "optDontKnow": { "en": "i'm not sure", "es": "no estoy seguro" },
+    "optEmail": { "en": "open email with my question", "es": "abrir correo con mi pregunta" },
+
+    "sizeAskIntro": {
+      "en": "i can help. i have the chest width of every size.",
+      "es": "te ayudo. tengo el ancho de pecho de cada talla."
+    },
+    "sizeRange": {
+      "en": "we run S to 3XL, unisex.",
+      "es": "manejamos S a 3XL, unisex."
+    },
+    "sizeWearQ": {
+      "en": "what hoodie size do you wear now?",
+      "es": "¿qué talla de sudadera usas ahora?"
+    },
+    "sizeBodyQ": {
+      "en": "tell me your height and weight. like 5'10, 180 lb.",
+      "es": "dime tu estatura y peso. ejemplo 1.78 m, 80 kg."
+    },
+    "sizeBadInput": {
+      "en": "i didn't catch that. try 5'10, 180 lb. or pick a size below.",
+      "es": "no te entendí. escribe 1.78 m, 80 kg. o elige una talla abajo."
+    },
+    "sizeAnswer": {
+      "en": "size {size}: {chest} inches across, laid flat. measure a hoodie you own the same way.",
+      "es": "talla {size}: {chest} pulgadas de ancho, en plano. mide una sudadera tuya igual."
+    },
+    "sizeFit": {
+      "en": "true to size, relaxed body. between sizes, or want it baggy? size up one.",
+      "es": "es tu talla, cuerpo relajado. ¿entre dos tallas o lo quieres holgado? sube una."
+    },
+    "sizeGuideNote": {
+      "en": "this is a guide. the first size exchange is free, so a wrong guess is not a loss.",
+      "es": "esto es una guía. el primer cambio de talla es gratis, así que una talla equivocada no te cuesta."
+    },
+    "sizeOnlyHeight": {
+      "en": "with height only i go by length. weight tells me more.",
+      "es": "con solo la estatura me guío por el largo. el peso me dice más."
+    },
+
+    "priceHoodie": {
+      "en": "the flagship hoodie is $69.99, and it ships free in the united states.",
+      "es": "la sudadera insignia cuesta $69.99 y el envío en estados unidos es gratis."
+    },
+    "priceTees": {
+      "en": "tees run $22 to $49.99, depending on the design.",
+      "es": "las playeras van de $22 a $49.99, según el diseño."
+    },
+    "priceNoGuess": {
+      "en": "i won't guess a price. the page shows the real one, and the cart confirms it.",
+      "es": "no adivino precios. la página muestra el real y el carrito lo confirma."
+    },
+
+    "shippingFree": {
+      "en": "shipping is free on US orders. no minimum, no code.",
+      "es": "el envío es gratis en pedidos de estados unidos. sin mínimo, sin código."
+    },
+    "shippingIntl": {
+      "en": "outside the US, you pay calculated shipping at checkout. i can't promise free shipping there.",
+      "es": "fuera de ee. uu. pagas el envío calculado en el checkout. no puedo prometer envío gratis ahí."
+    },
+    "shippingTime": {
+      "en": "we make each piece after you order: 5 to 11 days. then 3 to 5 days in transit.",
+      "es": "hacemos cada pieza después de tu pedido: 5 a 11 días. luego 3 a 5 días en tránsito."
+    },
+    "shippingTracking": {
+      "en": "tracking is emailed the day it ships.",
+      "es": "el rastreo llega por correo el día que sale."
+    },
+    "shippingPromise": {
+      "en": "i can't promise a delivery date. i won't guess one.",
+      "es": "no puedo prometer una fecha de entrega. no te la voy a inventar."
+    },
+
+    "exchangeFree": {
+      "en": "the first size exchange is free, within 30 days of delivery.",
+      "es": "el primer cambio de talla es gratis, dentro de 30 días después de la entrega."
+    },
+    "exchangeUnworn": {
+      "en": "the item must be unworn. you email us and we start it.",
+      "es": "la prenda debe estar sin uso. nos escribes y lo empezamos."
+    },
+    "exchangeNoreturn": {
+      "en": "no general returns for change of mind. that is the policy, and i say it straight.",
+      "es": "no hay devoluciones generales por cambio de opinión. esa es la política y te la digo claro."
+    },
+    "exchangeEmail": {
+      "en": "email {email} with your order number.",
+      "es": "escribe a {email} con tu número de pedido."
+    },
+
+    "printProblem": {
+      "en": "if the print is wrong, misprinted or damaged, we reprint it or refund it.",
+      "es": "si el estampado salió mal, corrido o dañado, lo reimprimimos o te devolvemos el dinero."
+    },
+    "printPhoto": {
+      "en": "send a photo and your order number to {email}. a person reads it.",
+      "es": "manda una foto y tu número de pedido a {email}. una persona lo lee."
+    },
+
+    "digitalList": {
+      "en": "digital: the LA REINA DE LA CASA planner, $40, a zip you download at once. HUSTLE BOT, $30, the full working app.",
+      "es": "digitales: el planner LA REINA DE LA CASA, $40, un zip que descargas al momento. HUSTLE BOT, $30, la app completa que funciona."
+    },
+    "digitalCode": {
+      "en": "the planner access code is MAXMONEY6.",
+      "es": "el código de acceso del planner es MAXMONEY6."
+    },
+    "digitalFree": {
+      "en": "the LA REINA DEL CARTEL hoodie ships with both, free.",
+      "es": "la sudadera LA REINA DEL CARTEL incluye los dos, gratis."
+    },
+    "digitalDelivery": {
+      "en": "it downloads from the page right after you buy. nothing waits in the mail.",
+      "es": "se descarga de la página justo después de comprar. nada espera en el correo."
+    },
+
+    "paymentList": {
+      "en": "we take cards, PayPal, Apple Pay, Google Pay, Klarna and Afterpay.",
+      "es": "aceptamos tarjetas, PayPal, Apple Pay, Google Pay, Klarna y Afterpay."
+    },
+    "paymentUsd": { "en": "everything is in USD.", "es": "todo está en dólares (USD)." },
+
+    "statusTracking": {
+      "en": "tracking is emailed the day your order ships.",
+      "es": "el rastreo llega por correo el día que tu pedido sale."
+    },
+    "statusNoLookup": {
+      "en": "i can't see your order from here. i don't want to guess at it.",
+      "es": "no puedo ver tu pedido desde aquí. no quiero adivinar."
+    },
+    "statusEmail": {
+      "en": "email {email} with your order number. we answer like a person, not a bot.",
+      "es": "escribe a {email} con tu número de pedido. contestamos como persona, no como robot."
+    },
+
+    "personIntro": {
+      "en": "email {email}. a person reads it.",
+      "es": "escribe a {email}. una persona lo lee."
+    },
+    "personMailto": {
+      "en": "i can put your question in the email for you.",
+      "es": "te pongo tu pregunta en el correo."
+    },
+    "personNeedQuestion": {
+      "en": "ask me something first. then i can put your words in the email.",
+      "es": "pregúntame algo primero. así pongo tus palabras en el correo."
+    },
+    "personMailSubject": {
+      "en": "question from the MAXMONEYSIX site",
+      "es": "pregunta desde el sitio de MAXMONEYSIX"
+    },
+    "personMailIntro": { "en": "hi, my question:", "es": "hola, mi pregunta:" },
+    "personMailtoSent": {
+      "en": "i opened your email app. press send and it comes to us.",
+      "es": "abrí tu app de correo. dale enviar y nos llega."
+    },
+
+    "soldOut": {
+      "en": "if the page says sold out, it is sold out. i can't hold stock or promise a restock date.",
+      "es": "si la página dice agotado, está agotado. no puedo apartar piezas ni prometer fecha de reposición."
+    },
+    "fallback": {
+      "en": "i don't have that answer. i can check size, shipping, prices, exchange, print, digital or payment. or pass you to a person.",
+      "es": "no tengo esa respuesta. te reviso talla, envío, precios, cambios, estampado, digitales o pago. o te paso con una persona."
+    },
+
+    "nudgeProduct": { "en": "need a hand with the size?", "es": "¿te ayudo con la talla?" },
+    "nudgeCart": {
+      "en": "anything holding you back? i can check the size or the shipping for you.",
+      "es": "¿algo te detiene? te reviso la talla o el envío."
+    },
+    "cartHelpIntro": { "en": "no rush. what should i check?", "es": "sin prisa. ¿qué te reviso?" }
+  },
+  "flows": {
+    "start": {
+      "say": ["greet", "intro"],
+      "options": [
+        { "label": "optSize", "next": "sizeAsk" },
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optFit", "next": "exchange" },
+        { "label": "optStatus", "next": "status" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optMore", "next": "menu" }
+      ]
+    },
+    "menu": {
+      "say": ["menuIntro"],
+      "options": [
+        { "label": "optDigital", "next": "digital" },
+        { "label": "optPrint", "next": "print" },
+        { "label": "optPrice", "next": "price" },
+        { "label": "optPayment", "next": "payment" },
+        { "label": "optSize", "next": "sizeAsk" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "cartHelp": {
+      "say": ["cartHelpIntro"],
+      "options": [
+        { "label": "optSize", "next": "sizeAsk" },
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optMore", "next": "menu" }
+      ]
+    },
+    "sizeAsk": {
+      "say": ["sizeAskIntro", "sizeRange"],
+      "options": [
+        { "label": "optSizeKnown", "next": "sizeWearQ" },
+        { "label": "optSizeBody", "next": "sizeBodyQ" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "sizeWearQ": {
+      "say": ["sizeWearQ"],
+      "input": "size",
+      "options": [
+        { "label": "S", "setSize": "S" },
+        { "label": "M", "setSize": "M" },
+        { "label": "L", "setSize": "L" },
+        { "label": "XL", "setSize": "XL" },
+        { "label": "2XL", "setSize": "2XL" },
+        { "label": "3XL", "setSize": "3XL" },
+        { "label": "optDontKnow", "next": "sizeBodyQ" }
+      ]
+    },
+    "sizeBodyQ": {
+      "say": ["sizeBodyQ"],
+      "input": "body",
+      "options": [
+        { "label": "optSizeKnown", "next": "sizeWearQ" },
+        { "label": "optBack", "next": "sizeAsk" }
+      ]
+    },
+    "sizeAnswer": {
+      "say": ["sizeAnswer", "sizeFit", "sizeGuideNote"],
+      "options": [
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optFit", "next": "exchange" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "shipping": {
+      "say": ["shippingFree", "shippingIntl", "shippingTime", "shippingTracking", "shippingPromise"],
+      "options": [
+        { "label": "optPrice", "next": "price" },
+        { "label": "optFit", "next": "exchange" },
+        { "label": "optStatus", "next": "status" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "price": {
+      "say": ["priceHoodie", "priceTees", "priceNoGuess"],
+      "options": [
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optSize", "next": "sizeAsk" },
+        { "label": "optDigital", "next": "digital" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "exchange": {
+      "say": ["exchangeFree", "exchangeUnworn", "exchangeNoreturn", "exchangeEmail"],
+      "options": [
+        { "label": "optSize", "next": "sizeAsk" },
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "print": {
+      "say": ["printProblem", "printPhoto"],
+      "options": [
+        { "label": "optPerson", "next": "person" },
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "digital": {
+      "say": ["digitalList", "digitalCode", "digitalFree", "digitalDelivery"],
+      "options": [
+        { "label": "optPayment", "next": "payment" },
+        { "label": "optPrice", "next": "price" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "payment": {
+      "say": ["paymentList", "paymentUsd"],
+      "options": [
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optSize", "next": "sizeAsk" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "status": {
+      "say": ["statusTracking", "statusNoLookup", "statusEmail"],
+      "options": [
+        { "label": "optPerson", "next": "person" },
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "person": {
+      "say": ["personIntro", "personMailto"],
+      "options": [
+        { "label": "optEmail", "action": "mailto" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "soldOut": {
+      "say": ["soldOut"],
+      "options": [
+        { "label": "optSize", "next": "sizeAsk" },
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optBack", "next": "start" }
+      ]
+    },
+    "fallback": {
+      "say": ["fallback"],
+      "options": [
+        { "label": "optSize", "next": "sizeAsk" },
+        { "label": "optShipping", "next": "shipping" },
+        { "label": "optPrice", "next": "price" },
+        { "label": "optPerson", "next": "person" },
+        { "label": "optMore", "next": "menu" }
+      ]
+    }
+  },
+  "keywords": [
+    { "next": "soldOut", "words": ["sold out", "agotado", "restock", "reposicion"] },
+    { "next": "print", "words": ["print", "misprint", "estampado", "estampa", "damaged", "defect"] },
+    { "next": "digital", "words": ["digital", "planner", "hustle bot", "download", "descarga", "maxmoney6"] },
+    { "next": "price", "words": ["price", "cost", "how much", "precio", "cuanto cuesta", "cuanto sale"] },
+    { "next": "payment", "words": ["payment", "pay", "paypal", "apple pay", "google pay", "klarna", "afterpay", "card", "tarjeta", "pago"] },
+    { "next": "status", "words": ["order status", "my order", "tracking", "track", "pedido", "rastreo", "shipped"] },
+    { "next": "exchange", "words": ["exchange", "return", "refund", "cambio", "devolucion", "doesn't fit", "no me queda"] },
+    { "next": "person", "words": ["person", "human", "agent", "talk to", "hablar", "persona", "humano", "alguien", "correo", "email"] },
+    { "next": "shipping", "words": ["shipping", "ship", "delivery", "arrive", "envio", "llega", "entrega", "tarda"] },
+    { "next": "sizeAsk", "words": ["size", "sizing", "talla", "tallas", "measure", "medida", "chest", "pecho", "height", "weight", "estatura", "peso", "fit"] },
+    { "next": "start", "words": ["hi", "hey", "hello", "hola", "buenas"] }
+  ]
+}
