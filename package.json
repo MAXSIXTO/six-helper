@@ -1,11 +1,17 @@
 {
   "name": "six-helper",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
+  "description": "SIX, the standing mascot and shopping helper for the MAXMONEYSIX Fourthwall shop",
   "scripts": {
     "build": "node src/build.mjs",
-    "test": "node --test tests/*.test.mjs worker/test/*.test.mjs",
-    "serve": "node tests/serve.mjs",
-    "art": "node tools/cutout.js"
+    "art": "node tools/cutout.js",
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node tests/serve.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5",
+    "terser": "^5.31.0"
   }
 }

@@ -1,1 +1,23 @@
-<script>(function(d,b,v){var s=d.createElement("script");s.src=b+"/six.min.js?v="+v;s.dataset.sixBase=b;s.onerror=function(){var f=d.createElement("script");f.src="https://raw.githubusercontent.com/MAXSIXTO/six-helper/main/six.min.js?v="+v;f.dataset.sixBase=b;d.head.appendChild(f)};d.head.appendChild(s)})(document,"https://cdn.jsdelivr.net/gh/MAXSIXTO/six-helper@main","1")</script>
+<script>
+(function (d, w) {
+  if (w.SIX && w.SIX.p1) return;
+  var v = "3",
+      main = "https://cdn.jsdelivr.net/gh/MAXSIXTO/six-helper@main",
+      raw = "https://raw.githubusercontent.com/MAXSIXTO/six-helper/main",
+      base = main,
+      parts = ["p1", "p2", "p3"],
+      i = 0;
+  function load() {
+    var s = d.createElement("script");
+    s.src = base + "/six." + parts[i] + ".js?v=" + v;
+    s.setAttribute("data-six-base", main);
+    s.onload = function () { i++; step(); };
+    s.onerror = function () {
+      if (base === main) { base = raw; load(); } else { i++; step(); }
+    };
+    d.head.appendChild(s);
+  }
+  function step() { if (i < parts.length) load(); }
+  step();
+})(document, window);
+</script>
