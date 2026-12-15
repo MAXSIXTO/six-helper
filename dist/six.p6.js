@@ -111,7 +111,10 @@
   }
   function showBuy(){
     waitingForWidth=false;S.state.expect=null;
+    if(nativeBusy)return;
+    Array.from(log.querySelectorAll(".buy-picker")).forEach(function(x){x.remove();});
     var n=native(), box=msg(tr("Choose your options for ","Elige tus opciones para ")+productName()+".");
+    box.classList.add("buy-picker");
     if(!n){box.appendChild(el("p","",tr("Please use the item's original Add to Cart button. I can't safely control it here.","Usa el boton original de agregar. No puedo controlarlo con seguridad aqui.")));reveal(box);return;}
     if(nativeBusy){box.appendChild(el("p","",tr("A cart action is already in progress.","Ya hay una accion en curso.")));reveal(box);return;}
     var choices={}, price=el("p","close-price"), status=el("p","close-status");
@@ -179,7 +182,7 @@
     btn(box,tr("Shipping questions","Preguntas de envio"),function(){S.sayNode("shipping");});
     reveal(box);
   }
-  S.addCss(".close-result{max-width:100%;width:100%}.close-result .opt{display:inline-block;margin:4px 4px 4px 0}.close-result p{font-size:14px;line-height:1.4;margin:7px 0}.close-label{display:block;color:#f5efe0;font-size:13px;margin:8px 0}.close-select{display:block;width:100%;border:1px solid #6b5630;background:#17130c;color:#fff3d9;border-radius:8px;padding:12px;font-size:16px}.close-result .close-add{background:#e8c46a;color:#15110b;font-weight:700}.close-result .close-add:disabled{opacity:.5;cursor:not-allowed}.close-chart{font-size:13px;line-height:1.65;color:#f7f0dc}.close-nudge{position:absolute;bottom:calc(var(--six-bottom,20px) + var(--six-lift,0px) + var(--six-h,128px) + 12px);right:12px;max-width:min(220px,80vw);pointer-events:auto;background:#17130c;color:#f5e6b9;border:1px solid #e8c46a;border-radius:12px;padding:8px;box-shadow:0 4px 15px #0008}.close-nudge .opt{display:block}.close-nudge[hidden]{display:none}");
+  S.addCss(".sales-tools{flex-wrap:wrap;overflow-x:visible}.sales-tools .opt{font-size:12px;white-space:normal}.close-result{max-width:100%;width:100%}.close-result .opt{display:inline-block;margin:4px 4px 4px 0}.close-result p{font-size:14px;line-height:1.4;margin:7px 0}.close-label{display:block;color:#f5efe0;font-size:13px;margin:8px 0}.close-select{display:block;width:100%;border:1px solid #6b5630;background:#17130c;color:#fff3d9;border-radius:8px;padding:12px;font-size:16px}.close-result .close-add{background:#e8c46a;color:#15110b;font-weight:700}.close-result .close-add:disabled{opacity:.5;cursor:not-allowed}.close-chart{font-size:13px;line-height:1.65;color:#f7f0dc}.close-nudge{position:absolute;bottom:calc(var(--six-bottom,20px) + var(--six-lift,0px) + var(--six-h,128px) + 12px);right:12px;max-width:min(220px,80vw);pointer-events:auto;background:#17130c;color:#f5e6b9;border:1px solid #e8c46a;border-radius:12px;padding:8px;box-shadow:0 4px 15px #0008}.close-nudge .opt{display:block}.close-nudge[hidden]{display:none}");
   var choose=btn(toolbar,"",function(){pageIsProduct?showBuy():cartHelp();});
   var sizeBtn=pageIsProduct?btn(toolbar,"",function(){showSizing();}):null;
   S.chromeHooks.push(function(){
@@ -189,7 +192,8 @@
   // Override generic sizing on an item page, preserving store support flows.
   var originalSay=S.sayNode;
   S.sayNode=function(id){
-    if(pageIsProduct&&["sizeAsk","sizeWearQ","sizeBodyQ","sizeAnswer"].includes(id)){showSizing();return;}
+    if(["sizeAsk","sizeWearQ","sizeBodyQ","sizeAnswer"].includes(id)){if(pageIsProduct)showSizing();else{var b=msg(tr("Choose an item first so I can read its exact size chart.","Elige una prenda para ver su guia exacta."));link(b,tr("View products","Ver productos"),"/collections/all","sizing");reveal(b);}return;}
+    if(pageIsProduct&&["shipping","exchange"].includes(id)){S.productLogistics(id);return;}
     return originalSay.apply(S,arguments);
   };
   var oldInput=S.salesInput;
@@ -198,6 +202,7 @@
     if(pageIsProduct&&waitingForWidth&&measure){showSizing(measure);return true;}
     if(pageIsProduct&&/\b(add (?:this|it|to cart)|add to (?:my )?cart|agrega(?:r)? (?:al carrito|esto)|comprar esta|buy this|choose (?:size|options))\b/.test(normalized)){showBuy();return true;}
     if(pageIsProduct&&/\b(size guide|sizing|what size|which size|talla|medida|fit me)\b/.test(normalized)&&!/\b(show|recommend|find|gift|budget|under|busco|regalo|hasta)\b/.test(normalized)){showSizing(measure);return true;}
+    if(pageIsProduct&&/\b(shipping|delivery|envio|entrega|return policy|exchange|devolucion|cambio)\b/.test(normalized)&&!/\b(show|recommend|find|busco|regalo|gift)\b/.test(normalized)){S.productLogistics(/\b(return|exchange|devolucion|cambio)\b/.test(normalized)?"exchange":"shipping");return true;}
     if(/^(?:cart|checkout|view cart|continue to checkout|carrito|pagar|ver carrito)$/.test(normalized)){cartHelp();return true;}
     return oldInput?oldInput(q):false;
   };
@@ -208,7 +213,7 @@
   if(pageIsProduct&&!S.sget("six.close.nudged")&&!S.rm){
     var nudge=el("div","close-nudge");nudge.hidden=true;
     S.wrap.appendChild(nudge);
-    var help=btn(nudge,tr("Need help choosing a size?","¿Necesitas ayuda con la talla?"),function(){nudge.hidden=true;S.openPanel("start");showSizing();});
+    var help=btn(nudge,tr("Need help choosing a size?","¿Necesitas ayuda con la talla?"),function(){nudge.hidden=true;S.state.started=true;S.openPanel();showSizing();});
     btn(nudge,tr("No thanks","No, gracias"),function(){nudge.hidden=true;});
     setTimeout(function(){
       if(!document.hidden&&!S.state.open&&S.launcher&&!S.launcher.hidden&&native()){
@@ -220,6 +225,6 @@
   }
   if(pageIsProduct&&location.hash==="#six-buy"){
     // User explicitly clicked "Choose size & add" on a recommendation.
-    S.openPanel("start");showBuy();
+    S.state.started=true;S.openPanel();showBuy();
   }
 })();

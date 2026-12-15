@@ -104,6 +104,14 @@
   function link(parent,label,path,cls) {
     var a=el("a",cls||"opt",label);a.href=S.closeLink?S.closeLink(path,"recommendation"):path;parent.appendChild(a);return a;
   }
+  S.productLogistics=function(id){
+    var n=document.querySelector(".product-info"), ship=id==="shipping", box=message(ship?tr("Shipping details published for this product.","Envio publicado para esta prenda."):tr("Return and exchange details for this product.","Cambios y devoluciones de esta prenda."));
+    var matches=n?Array.from(n.querySelectorAll("p,li")).map(function(x){return x.textContent.trim();}).filter(function(x){return x.length>15&&x.length<350&&(ship?/\b(ships? in|printed in|shipping is free|shipping shows|shipping at checkout|delivery estimate|transit)\b/i:/\b(size exchange|sizing-related returns|general returns|replace or refund|reprint or refund)\b/i).test(x);}):[];
+    Array.from(new Set(matches)).slice(0,4).forEach(function(t){box.appendChild(el("p","",t));});
+    box.appendChild(el("p","",ship?tr("Confirm the destination-specific price and delivery estimate at checkout.","Confirma el costo y fecha segun tu destino al pagar."):tr("Confirm the applicable policy before buying.","Confirma la politica aplicable antes de comprar.")));
+    if(!ship)link(box,tr("Returns & FAQ","Cambios y preguntas"),"/pages/returns-faq");
+    panel.classList.add("sales-active");reveal(box);
+  };
   S.addCss(".panel.sales-active .stage{height:50px;flex-basis:50px}.panel.sales-active .stage img{height:50px}.panel.sales-active .opts{display:none}.sales-result .opt{display:inline-block;margin:3px 4px 3px 0}.sales-tools{display:flex;gap:6px;overflow-x:auto;padding:0 12px 6px}.sales-tools .opt{white-space:nowrap;font-size:13px;color:#e8c46a}.sales-card{display:flex;align-items:center;gap:9px;margin:0 0 6px;padding:8px;border:1px solid #4a4231;border-radius:12px;background:#161310;color:#f7f2e6;text-decoration:none;min-height:68px}.sales-card img{width:58px;height:58px;object-fit:contain;border-radius:7px;background:#fff}.sales-card span{flex:1;min-width:0;font-size:14px}.sales-card strong{display:block;color:#e8c46a;font-size:14px;margin-top:4px}.sales-result{width:100%;max-width:100%}.sales-card:focus-visible{outline:3px solid #e8c46a}");
   var toolbar=el("div","sales-tools");
   panel.insertBefore(toolbar, composer);
