@@ -45,3 +45,8 @@ test("part 5 ships exactly as source and p3 routes typed and spoken input",()=>{
 assert.equal(code,readFileSync(new URL("../src/parts/p5.js",import.meta.url),"utf8"));
 assert.match(readFileSync(new URL("../dist/six.p3.js",import.meta.url),"utf8"),/e\.salesInput&&e\.salesInput\(n\)/);
 });
+
+test("short color followup retains garment and original budget",()=>{
+ const a=intent("Show me hoodies under $75"), b=intent("Only black",a);
+ assert.equal(b.garment,"hoodie");assert.equal(b.budget,75);assert.equal(b.black,true);
+});

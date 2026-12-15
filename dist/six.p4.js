@@ -116,6 +116,9 @@
   }
 
   function offerSave() {
+    // Fourthwall's native three-reminder recovery is enabled. Do not solicit
+    // a second email sequence; keep the purchased-page suppression for old saves.
+    if (!me || me.dataset.sixCustomRecovery !== "1") return;
     if (!api || done || SIX.sget("six.save.off") === "1" || SIX.lget("six.save.email")) return;
     save.hidden = false;
   }
@@ -196,3 +199,4 @@
 
   SIX.chrome();
 })();
+

@@ -69,3 +69,13 @@ npm run serve   # http://localhost:3000/tests/preview.html
 Part 5 is a local, deterministic shopping concierge, not a paid AI model. It reads the public `/collections/all` catalogue at request time (three-minute in-memory cache), matches product type, color, theme and shopper budget, and offers linked product cards. It offers complementary garments, cheaper alternatives and size-guide assistance; English and Spanish use the same matching logic. No new tracking or customer data transmission was added. Native product pages handle size, color, stock and checkout; there is no new direct cart mutation. The existing separately deployed cart-recovery worker and opt-in capture are unchanged.
 
 `src/parts/p5.js` is the readable source; `dist/six.p5.js` ships it unchanged. Parts 1–3 remain dist-only in this repository. The `salesInput` hook in p3 takes precedence only for discovery intents; legacy support remains the fallback. The loader requires all five parts, pinned to the new release commit.
+
+
+## Native sales closing release
+
+Part 6 adds verified product-page native option selection, explicit add-to-cart,
+actual product-specific size charts, one gentle sizing invitation per tab, and
+campaign-labelled recommendation/cart links. No extra API service or recurring
+expense. Fourthwall's native recovery is used while custom capture is disabled
+by default; historical purchase suppression is kept. See
+[the sales benchmark and verification notes](docs/sales-benchmark.md).

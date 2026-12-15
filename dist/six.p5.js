@@ -11,7 +11,7 @@
     var garment = /\b(hoodies?|sudaderas?)\b/.test(n) ? "hoodie" :
       /\b(tees?|t[- ]?shirts?|camisetas?|playeras?)\b/.test(n) ? "tee" :
       /\b(planner|agenda|hustle bot|digital)\b/.test(n) ? "digital" : "";
-    var b = n.match(/(?:under|below|less than|up to|at most|budget(?: of)?|max(?:imum)?|menos de|hasta|presupuesto(?: de)?)\s*\$?\s*(\d+(?:\.\d{1,2})?)\b/) ||
+    var b = n.match(/(?:under|below|less than|up to|at most|budget(?: of)?|max(?:imum)?|i have|i can spend|tengo|menos de|hasta|presupuesto(?: de)?)\s*\$?\s*(\d+(?:\.\d{1,2})?)\b/) ||
       n.match(/\$\s*(\d+(?:\.\d{1,2})?)\b/);
     var pair = /\b(match(?:ing)?|pair|outfit|complete the look|combina(?:r|cion)?|conjunto)\b/.test(n);
     var cheap = /\b(cheaper|less expensive|more affordable|mas barato|economico)\b/.test(n);
@@ -27,7 +27,7 @@
     var support = /\b(order status|tracking|refund|return policy|exchange|shipping status|rastrear|reembolso|devolucion|pedido)\b/.test(n);
     var fitOnly = /\b(size|fit|talla|medida)\b/.test(n) && !find && !b && !pair && !cheap && !black && !gold && !theme;
     if (support || fitOnly || !(find || b || pair || cheap || black || gold || theme || (garment && p.active))) return null;
-    var follow = p.active && (cheap || /^(more|another|other|mas|otra|otro)\b/.test(n) || b && !garment);
+    var follow = p.active && (cheap || /^(more|another|other|mas|otra|otro|only|just|solo|solamente|make it|how about|what about)\b/.test(n) || b && !garment || (black || gold) && !find && !garment);
     return {active:true, garment:garment || (follow ? p.garment : ""), budget:b ? Number(b[1]) : follow ? p.budget : null,
       black:black || !!(follow && p.black), gold:gold || !!(follow && p.gold), theme:theme || (follow ? p.theme : ""),
       pair:pair, cheap:cheap, fit:/\b(size|fit|talla|medida)\b/.test(n)};
@@ -102,7 +102,7 @@
     var b=el("button","opt",label);b.type="button";b.addEventListener("click",fn);parent.appendChild(b);return b;
   }
   function link(parent,label,path,cls) {
-    var a=el("a",cls||"opt",label);a.href=path;parent.appendChild(a);return a;
+    var a=el("a",cls||"opt",label);a.href=S.closeLink?S.closeLink(path,"recommendation"):path;parent.appendChild(a);return a;
   }
   S.addCss(".panel.sales-active .stage{height:50px;flex-basis:50px}.panel.sales-active .stage img{height:50px}.panel.sales-active .opts{display:none}.sales-result .opt{display:inline-block;margin:3px 4px 3px 0}.sales-tools{display:flex;gap:6px;overflow-x:auto;padding:0 12px 6px}.sales-tools .opt{white-space:nowrap;font-size:13px;color:#e8c46a}.sales-card{display:flex;align-items:center;gap:9px;margin:0 0 6px;padding:8px;border:1px solid #4a4231;border-radius:12px;background:#161310;color:#f7f2e6;text-decoration:none;min-height:68px}.sales-card img{width:58px;height:58px;object-fit:contain;border-radius:7px;background:#fff}.sales-card span{flex:1;min-width:0;font-size:14px}.sales-card strong{display:block;color:#e8c46a;font-size:14px;margin-top:4px}.sales-result{width:100%;max-width:100%}.sales-card:focus-visible{outline:3px solid #e8c46a}");
   var toolbar=el("div","sales-tools");
@@ -140,13 +140,16 @@
       if(token!==requestId){loading.remove();return;}
       var cur=items.find(function(a){return a.path===location.pathname;}) || lastPick;
       if(i.pair && !cur && !i.garment){loading.textContent=tr("Which item are we styling? Choose a hoodie or tee first.","¿Que prenda combinamos? Elige una sudadera o camiseta primero.");action(loading,tr("Find hoodies","Buscar sudaderas"),function(){go(tr("Show me hoodies","Muestra sudaderas"));});action(loading,tr("Find tees","Buscar camisetas"),function(){go(tr("Show me tees","Muestra camisetas"));});return;}
-      var picks=select(items,i,cur);
+      var combinedBudget=i.pair&&cur&&i.budget!=null ? i.budget : null;
+      var selectionIntent=combinedBudget==null?i:Object.assign({},i,{budget:Math.max(-1,combinedBudget-cur.price)});
+      var picks=select(items,selectionIntent,cur);
       if(picks.length)lastPick=picks[0];
       loading.remove();
       var box=message(picks.length ? tr("Here are my picks from the shop.","Estas son mis opciones de la tienda.") :
         tr("I couldn't find an exact match. I won't push you over budget or guess at colors.","No encontre una coincidencia exacta. No voy a exceder tu presupuesto ni inventar colores."));
       box.classList.add("sales-result");
       if(i.pair && cur)box.appendChild(el("p","",tr("Complementary items for ","Prendas para combinar con ")+cur.name+". "+tr("Each price is for a separate item.","Cada precio corresponde a una prenda distinta.")));
+      if(combinedBudget!=null)box.appendChild(el("p","",tr("Outfit budget includes the listed price of the original item. Final options and shipping may change the total.","El presupuesto incluye el precio publicado de la prenda original. Opciones y envio pueden cambiar el total.")));
       if(i.budget!=null)box.appendChild(el("div",""," "+tr("Budget: ","Presupuesto: ")+"$"+i.budget.toFixed(2)));
       picks.forEach(function(a){
         var card=link(box,"",a.path,"sales-card");
@@ -154,6 +157,11 @@
         var label=el("span","",a.name);
         label.appendChild(el("strong","",tr("Listed from $","Desde $")+a.price.toFixed(2)+" · "+tr("View","Ver")));
         card.appendChild(label);
+        if(S.closeLink){
+          var buy=el("a","opt",tr("Choose options & add","Elegir opciones y agregar"));
+          buy.href=S.closeLink(a.path,"choose")+"#six-buy";
+          box.appendChild(buy);
+        }
       });
       if(picks.length)box.appendChild(el("p","",tr("Check the product page for your exact size, color and final price.","Confirma talla, color y precio final en la pagina del producto.")));
       if(i.fit)box.appendChild(el("p","",tr("For a gift, measure a hoodie they already like flat across the chest, then compare with its size guide.","Para un regalo, mide una sudadera que ya le quede bien de lado a lado y compara con la guia de tallas.")));
@@ -170,3 +178,4 @@
     return true;
   };
 })();
+

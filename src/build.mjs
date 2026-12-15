@@ -61,7 +61,7 @@ function wrapLines(code, limit = 800) {
 let total = 0;
 mkdirSync(new URL("dist/", root), { recursive: true });
 
-for (const name of ["p1", "p2", "p3", "p4", "p5"]) {
+for (const name of ["p1", "p2", "p3", "p4", "p5", "p6"]) {
   const source = new URL(`src/parts/${name}.js`, root);
   if (!existsSync(source) && ["p1", "p2", "p3"].includes(name)) {
     const shipped = readFileSync(new URL(`dist/six.${name}.js`, root), "utf8");
@@ -74,7 +74,7 @@ for (const name of ["p1", "p2", "p3", "p4", "p5"]) {
   let code = readFileSync(source, "utf8");
   // Part 4 is small and carries its own bilingual copy, so it ships readable:
   // the file in the repo is byte for byte the file jsDelivr serves.
-  if (name === "p4" || name === "p5") {
+  if (name === "p4" || name === "p5" || name === "p6") {
     const bytes = Buffer.byteLength(code);
     if (bytes > LIMIT) {
       console.error(`six.${name}.js is ${bytes} bytes, over the 16 KB part limit`);
@@ -112,3 +112,4 @@ if (total > 120 * 1024) {
   console.error("over the 120 KB shipped-JS budget");
   process.exit(1);
 }
+

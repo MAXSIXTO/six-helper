@@ -14,14 +14,15 @@ const p2 = read("dist/six.p2.js");
 const p3 = read("dist/six.p3.js");
 const p4 = read("dist/six.p4.js");
 const p5 = read("dist/six.p5.js");
-const all = p1 + p2 + p3 + p4 + p5;
+const p6 = read("dist/six.p6.js");
+const all = p1 + p2 + p3 + p4 + p5 + p6;
 const p2src = readSrc("src/parts/p2.js");
 const p3src = readSrc("src/parts/p3.js");
 const p4src = read("src/parts/p4.js");
 const snippet = read("loader.snippet.html").trim();
 
-test("five parts, each under 16 KB, total under 120 KB", () => {
-  for (const [name, code] of [["p1", p1], ["p2", p2], ["p3", p3], ["p4", p4], ["p5", p5]]) {
+test("six parts, each under 16 KB, total under 120 KB", () => {
+  for (const [name, code] of [["p1", p1], ["p2", p2], ["p3", p3], ["p4", p4], ["p5", p5], ["p6", p6]]) {
     const bytes = Buffer.byteLength(code);
     assert.ok(bytes > 2000, `six.${name}.js looks too small: ${bytes}`);
     assert.ok(bytes < 16 * 1024, `six.${name}.js is ${bytes} bytes, limit is 16384`);
@@ -162,7 +163,7 @@ test("standing mascot rules: heights, glow, breathe, wave, wink", () => {
 
 test("the loader is under 2000 characters, serialised, guarded and has a raw fallback", () => {
   assert.ok(snippet.length < 2000, `snippet is ${snippet.length} chars`);
-  assert.match(snippet, /parts = \["p1", "p2", "p3", "p4", "p5"\]/);
+  assert.match(snippet, /parts = \["p1", "p2", "p3", "p4", "p5", "p6"\]/);
   assert.match(snippet, /"\/dist\/six\." \+ parts\[i\] \+ "\.js\?v="/);
   assert.match(snippet, /data-six-base/);
   assert.match(snippet, /raw\.githubusercontent\.com\/MAXSIXTO\/six-helper\/[0-9a-f]{7,40}/);
@@ -171,3 +172,4 @@ test("the loader is under 2000 characters, serialised, guarded and has a raw fal
   assert.match(snippet, /SIX\s*&&\s*\w+\.p1|SIX\.p1/, "no double-run guard");
   assert.match(snippet, /onload/, "not serialised");
 });
+
