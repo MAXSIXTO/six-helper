@@ -336,3 +336,29 @@ test("the send path picks the provider from one env value", async () => {
   assert.equal(body.maxEmails, 2);
   assert.equal(body.provider, "capture");
 });
+
+
+test("unsubscribe validates the same fallback secret used to generate the email", async () => {
+  const e = env({ SIX_LINK_SECRET: "", FOURTHWALL_WEBHOOK_SECRET: "fallback-secret" });
+  await capture(e, { ...CART, email: "fallback@example.com" });
+  const invalid = await get("/api/stop?e=fallback%40example.com&t=wrong", e);
+  assert.equal(invalid.status, 400);
+  assert.equal(recordFor(e, "fallback@example.com").stop, false);
+  const mail = await buildCartEmail(recordFor(e, "fallback@example.com"), 1, e);
+  const link = new URL(mail.meta.stop);
+  const response = await worker.fetch(new Request(link, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "List-Unsubscribe=One-Click"
+  }), e);
+  assert.equal(response.status, 200);
+  assert.equal(recordFor(e, "fallback@example.com").stop, true);
+});
+
+test("unsubscribe without a configured secret fails closed and preserves the record", async () => {
+  const e = env({ SIX_LINK_SECRET: "", FOURTHWALL_WEBHOOK_SECRET: "" });
+  await capture(e, { ...CART, email: "no-secret@example.com" });
+  const result = await get("/api/stop?e=no-secret%40example.com", e);
+  assert.equal(result.status, 503);
+  assert.equal(recordFor(e, "no-secret@example.com").stop, false);
+});

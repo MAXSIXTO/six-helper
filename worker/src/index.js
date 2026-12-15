@@ -112,12 +112,15 @@ async function bought(request, env) {
 async function stop(request, env, url) {
   const email = normalizeEmail(url.searchParams.get("e"));
   const token = url.searchParams.get("t") || "";
-  const secret = String(env.SIX_LINK_SECRET || "");
+  const secret = linkSecret(env);
 
   if (!email) {
     return html(page("That link is not complete", "Open the last email and use the link under it, or reply to any email and a person will stop it."), 400);
   }
-  if (secret && !(await tokenOk(email, token, secret))) {
+  if (!secret || !env.SIX_KV) {
+    return html(page("We could not stop the emails automatically", "Please reply to the email and a person will stop them for you."), 503);
+  }
+  if (!(await tokenOk(email, token, secret))) {
     return html(page("That link is not valid", "The link does not match. Reply to the email and a person will stop it for you."), 400);
   }
 
@@ -305,7 +308,8 @@ export default {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405, headers);
 
     let response;
-    if (url.pathname === "/api/cart" || url.pathname === "/api/capture") response = await capture(request, env);
+    if (url.pathname === "/api/stop") response = await stop(request, env, url);
+    else if (url.pathname === "/api/cart" || url.pathname === "/api/capture") response = await capture(request, env);
     else if (url.pathname === "/api/bought") response = await bought(request, env);
     else if (url.pathname === "/webhook/fourthwall" || url.pathname === "/") response = await fourthwall(request, env);
     else response = json({ error: "not found" }, 404);
@@ -322,3 +326,4 @@ export default {
 };
 
 export { linkSecret };
+
