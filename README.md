@@ -63,3 +63,9 @@ npm run build   # src -> six.min.js
 npm test        # node only
 npm run serve   # http://localhost:3000/tests/preview.html
 ```
+
+## Sales Concierge upgrade (Dec 2026)
+
+Part 5 is a local, deterministic shopping concierge, not a paid AI model. It reads the public `/collections/all` catalogue at request time (three-minute in-memory cache), matches product type, color, theme and shopper budget, and offers linked product cards. It offers complementary garments, cheaper alternatives and size-guide assistance; English and Spanish use the same matching logic. No new tracking or customer data transmission was added. Native product pages handle size, color, stock and checkout; there is no new direct cart mutation. The existing separately deployed cart-recovery worker and opt-in capture are unchanged.
+
+`src/parts/p5.js` is the readable source; `dist/six.p5.js` ships it unchanged. Parts 1–3 remain dist-only in this repository. The `salesInput` hook in p3 takes precedence only for discovery intents; legacy support remains the fallback. The loader requires all five parts, pinned to the new release commit.

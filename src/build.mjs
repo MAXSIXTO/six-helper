@@ -2,7 +2,7 @@
 // Copy is inlined into part 1 as "en\u0001es" strings to keep it small.
 // The reply tables are inlined into part 3, which is the only reader.
 // Every part is minified and must stay under 16 KB so each one can ship alone.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { minify } from "terser";
 import { plan } from "./dock.js";
 
@@ -61,14 +61,23 @@ function wrapLines(code, limit = 800) {
 let total = 0;
 mkdirSync(new URL("dist/", root), { recursive: true });
 
-for (const name of ["p1", "p2", "p3", "p4"]) {
-  let code = readFileSync(new URL(`src/parts/${name}.js`, root), "utf8");
+for (const name of ["p1", "p2", "p3", "p4", "p5"]) {
+  const source = new URL(`src/parts/${name}.js`, root);
+  if (!existsSync(source) && ["p1", "p2", "p3"].includes(name)) {
+    const shipped = readFileSync(new URL(`dist/six.${name}.js`, root), "utf8");
+    const bytes = Buffer.byteLength(shipped);
+    if (bytes > LIMIT) throw new Error(`six.${name}.js exceeds part limit`);
+    total += bytes;
+    console.log(`dist/six.${name}.js ${bytes} bytes (preserving existing dist-only part)`);
+    continue;
+  }
+  let code = readFileSync(source, "utf8");
   // Part 4 is small and carries its own bilingual copy, so it ships readable:
   // the file in the repo is byte for byte the file jsDelivr serves.
-  if (name === "p4") {
+  if (name === "p4" || name === "p5") {
     const bytes = Buffer.byteLength(code);
     if (bytes > LIMIT) {
-      console.error(`six.p4.js is ${bytes} bytes, over the 16 KB part limit`);
+      console.error(`six.${name}.js is ${bytes} bytes, over the 16 KB part limit`);
       process.exit(1);
     }
     writeFileSync(new URL(`dist/six.${name}.js`, root), code);

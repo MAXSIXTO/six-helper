@@ -13,14 +13,15 @@ const p1 = read("dist/six.p1.js");
 const p2 = read("dist/six.p2.js");
 const p3 = read("dist/six.p3.js");
 const p4 = read("dist/six.p4.js");
-const all = p1 + p2 + p3 + p4;
+const p5 = read("dist/six.p5.js");
+const all = p1 + p2 + p3 + p4 + p5;
 const p2src = readSrc("src/parts/p2.js");
 const p3src = readSrc("src/parts/p3.js");
 const p4src = read("src/parts/p4.js");
 const snippet = read("loader.snippet.html").trim();
 
-test("three parts, each under 16 KB, total under 120 KB", () => {
-  for (const [name, code] of [["p1", p1], ["p2", p2], ["p3", p3], ["p4", p4]]) {
+test("five parts, each under 16 KB, total under 120 KB", () => {
+  for (const [name, code] of [["p1", p1], ["p2", p2], ["p3", p3], ["p4", p4], ["p5", p5]]) {
     const bytes = Buffer.byteLength(code);
     assert.ok(bytes > 2000, `six.${name}.js looks too small: ${bytes}`);
     assert.ok(bytes < 16 * 1024, `six.${name}.js is ${bytes} bytes, limit is 16384`);
@@ -97,11 +98,13 @@ test("the copy keeps SIX's tone rules", () => {
   for (const line of lines) for (const pattern of banned) assert.doesNotMatch(line, pattern, `banned phrase in: ${line}`);
 });
 
-test("the widget talks to one place only: the cart save endpoint", () => {
+test("the widget only posts to cart recovery and reads the public catalogue", () => {
   // The cart save field posts to /api/cart and the thank-you page posts to
-  // /api/bought. Nothing else leaves the page.
+  // /api/bought. Part 5 only requests the same-origin public product catalogue.
   const posts = all.match(/"\/api\/[a-z]+"/g) || [];
   assert.deepEqual(posts.sort(), ['"/api/bought"', '"/api/cart"'], "unexpected network call");
+  assert.match(p5, /fetch\("\/collections\/all"/);
+  assert.doesNotMatch(p5, /method:\s*["\x27]POST/);
   assert.doesNotMatch(all, /XMLHttpRequest/);
   assert.doesNotMatch(all, /sendBeacon/);
   assert.doesNotMatch(all, /document\.cookie/);
@@ -159,7 +162,7 @@ test("standing mascot rules: heights, glow, breathe, wave, wink", () => {
 
 test("the loader is under 2000 characters, serialised, guarded and has a raw fallback", () => {
   assert.ok(snippet.length < 2000, `snippet is ${snippet.length} chars`);
-  assert.match(snippet, /parts = \["p1", "p2", "p3", "p4"\]/);
+  assert.match(snippet, /parts = \["p1", "p2", "p3", "p4", "p5"\]/);
   assert.match(snippet, /"\/dist\/six\." \+ parts\[i\] \+ "\.js\?v="/);
   assert.match(snippet, /data-six-base/);
   assert.match(snippet, /raw\.githubusercontent\.com\/MAXSIXTO\/six-helper\/[0-9a-f]{7,40}/);
