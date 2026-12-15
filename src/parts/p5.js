@@ -51,6 +51,7 @@
       if (i.black && i.gold && /black.*gold|gold.*black/.test(n)) score+=4;
       out.push({item:a, score:score});
     }
+    if(i.pair && out.some(function(a){return a.score>0;}))out=out.filter(function(a){return a.score>0;});
     out.sort(function(a,b){return i.cheap ? a.item.price-b.item.price || b.score-a.score : b.score-a.score || a.item.price-b.item.price;});
     return out.slice(0,3).map(function(r){return r.item;});
   }
@@ -92,6 +93,7 @@
     }).finally(function(){running=null;});
     return running;
   }
+  function reveal(node) { log.scrollTop=Math.max(0,log.scrollTop+node.getBoundingClientRect().top-log.getBoundingClientRect().top-8); }
   function message(text) {
     var n=el("div","msg six",text);
     log.appendChild(n);log.scrollTop=log.scrollHeight;return n;
@@ -102,7 +104,7 @@
   function link(parent,label,path,cls) {
     var a=el("a",cls||"opt",label);a.href=path;parent.appendChild(a);return a;
   }
-  S.addCss(".sales-tools{display:flex;gap:6px;overflow-x:auto;padding:0 12px 6px}.sales-tools .opt{white-space:nowrap;font-size:13px;color:#e8c46a}.sales-card{display:flex;align-items:center;gap:9px;margin:0 0 6px;padding:8px;border:1px solid #4a4231;border-radius:12px;background:#161310;color:#f7f2e6;text-decoration:none;min-height:68px}.sales-card img{width:58px;height:58px;object-fit:contain;border-radius:7px;background:#fff}.sales-card span{flex:1;min-width:0;font-size:14px}.sales-card strong{display:block;color:#e8c46a;font-size:14px;margin-top:4px}.sales-result{width:100%;max-width:100%}.sales-card:focus-visible{outline:3px solid #e8c46a}");
+  S.addCss(".panel.sales-active .stage{height:50px;flex-basis:50px}.panel.sales-active .stage img{height:50px}.panel.sales-active .opts{display:none}.sales-result .opt{display:inline-block;margin:3px 4px 3px 0}.sales-tools{display:flex;gap:6px;overflow-x:auto;padding:0 12px 6px}.sales-tools .opt{white-space:nowrap;font-size:13px;color:#e8c46a}.sales-card{display:flex;align-items:center;gap:9px;margin:0 0 6px;padding:8px;border:1px solid #4a4231;border-radius:12px;background:#161310;color:#f7f2e6;text-decoration:none;min-height:68px}.sales-card img{width:58px;height:58px;object-fit:contain;border-radius:7px;background:#fff}.sales-card span{flex:1;min-width:0;font-size:14px}.sales-card strong{display:block;color:#e8c46a;font-size:14px;margin-top:4px}.sales-result{width:100%;max-width:100%}.sales-card:focus-visible{outline:3px solid #e8c46a}");
   var toolbar=el("div","sales-tools");
   panel.insertBefore(toolbar, composer);
   function go(q) {
@@ -116,9 +118,12 @@
     pair.textContent=tr("Complete the look","Combina tu estilo");
   });
   S.chrome();
+  var oldSay=S.sayNode;
+  S.sayNode=function(){panel.classList.remove("sales-active");return oldSay.apply(S,arguments);};
   S.salesInput=function(q) {
     var i=intent(q,previous);
-    if(!i)return false;
+    if(!i){panel.classList.remove("sales-active");return false;}
+    panel.classList.add("sales-active");
     S.state.expect=null;
     if(i.cheap && lastPick && Number.isFinite(lastPick.price))i.budget=Math.min(i.budget==null?Infinity:i.budget,Math.max(0,lastPick.price-0.01));
     previous=i;
@@ -141,6 +146,7 @@
       var box=message(picks.length ? tr("Here are my picks from the shop.","Estas son mis opciones de la tienda.") :
         tr("I couldn't find an exact match. I won't push you over budget or guess at colors.","No encontre una coincidencia exacta. No voy a exceder tu presupuesto ni inventar colores."));
       box.classList.add("sales-result");
+      if(i.pair && cur)box.appendChild(el("p","",tr("Complementary items for ","Prendas para combinar con ")+cur.name+". "+tr("Each price is for a separate item.","Cada precio corresponde a una prenda distinta.")));
       if(i.budget!=null)box.appendChild(el("div",""," "+tr("Budget: ","Presupuesto: ")+"$"+i.budget.toFixed(2)));
       picks.forEach(function(a){
         var card=link(box,"",a.path,"sales-card");
@@ -153,8 +159,9 @@
       if(i.fit)box.appendChild(el("p","",tr("For a gift, measure a hoodie they already like flat across the chest, then compare with its size guide.","Para un regalo, mide una sudadera que ya le quede bien de lado a lado y compara con la guia de tallas.")));
       if(picks.length)action(box,tr("See cheaper options","Ver opciones mas economicas"),function(){go(tr("Cheaper options","Opciones mas baratas"));});
       if(picks.length)action(box,tr("Help with sizing","Ayuda con tallas"),function(){S.sayNode("sizeAsk");});
+      action(box,tr("Shipping","Envio"),function(){S.sayNode("shipping");});
       link(box,tr("Shop all","Ver todo"),"/collections/all");
-      log.scrollTop=log.scrollHeight;
+      reveal(box);
     }).catch(function(){
       if(token!==requestId){loading.remove();return;}
       loading.textContent=tr("I couldn't load the catalogue. Here is the shop, with current prices.","No pude cargar el catalogo. Aqui esta la tienda con precios actuales.");
